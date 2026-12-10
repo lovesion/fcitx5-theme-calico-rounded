@@ -9,8 +9,9 @@ A compact, rounded theme for the fcitx5 Classic UI. The candidate window is shor
 ## Features
 
 - Dark translucent rounded panel with a blue outlined selection highlight
-- Compact geometry (with `Font=Sans 9`): candidate window ≈ 30px tall, highlight ≈ 22px
+- Compact geometry (at size 9): candidate window ≈ 30px tall, highlight ≈ 22px
 - Ships both SVG and PNG assets; `theme.conf` references PNG because the fcitx5-qt candidate window embedded in WeChat 4.x cannot decode SVG
+- Bundles the `WeTypeX WeChat Emoticons v1` font so wetypex emoticon candidates render instead of tofu boxes
 - Only needs the bundled `classicui` addon, no extra plugins
 - Tested with fcitx5 5.1.25 / fcitx5-qt 5.1.17 / WeChat 4.x
 
@@ -25,8 +26,10 @@ cd fcitx5-theme-calico-rounded
 Or copy manually:
 
 ```sh
-mkdir -p ~/.local/share/fcitx5/themes
+mkdir -p ~/.local/share/fcitx5/themes ~/.local/share/fonts
 cp -r calico-rounded ~/.local/share/fcitx5/themes/
+cp fonts/fcitx5-wetypex-wechat.ttf ~/.local/share/fonts/
+fc-cache -f
 ```
 
 ## Enable
@@ -37,10 +40,10 @@ cp -r calico-rounded ~/.local/share/fcitx5/themes/
 Theme=calico-rounded
 ```
 
-The theme does not set a font or size. Use `Font` in `classicui.conf` instead. For a small window:
+The theme does not set a font or size. Use `Font` in `classicui.conf` instead. For a small window with the bundled font:
 
 ```ini
-Font=Sans 9
+Font=WeTypeX WeChat Emoticons v1 9
 ```
 
 > Use an integer size. The font parser in WeChat's embedded candidate window only accepts integers (`Sans 9` works; `Sans 9.5` is treated as a family name and the size falls back to the default).
@@ -53,6 +56,24 @@ gdbus call --session --dest org.fcitx.Fcitx5 --object-path /controller \
 ```
 
 > `fcitx5-remote -r` only reloads the global config; it does not reload classicui's theme or font.
+
+## Font
+
+`fonts/fcitx5-wetypex-wechat.ttf` is the WeChat emoticon font shipped with wetypex. `install.sh` installs it to `~/.local/share/fonts/` and refreshes the font cache. Manually:
+
+```sh
+mkdir -p ~/.local/share/fonts
+cp fonts/fcitx5-wetypex-wechat.ttf ~/.local/share/fonts/
+fc-cache -f
+```
+
+The font **only covers the WeChat emoticon private-use block** (U+10F000–U+10F09B, 156 glyphs); it has no CJK, Latin letters or punctuation. Pango and Qt fall back per-glyph to system fonts (usually Noto Sans / Noto Sans CJK), so:
+
+- `Font=WeTypeX WeChat Emoticons v1 9` gives exactly the same line height and window size as `Font=Sans 9` — no need to retune the geometry;
+- what actually matters is **installing the font**: once present, wetypex's emoticon candidates (private-use characters) resolve to it instead of tofu;
+- without the font, `Font=Sans 9` still renders CJK fine; only emoticon candidates lack glyphs.
+
+The font is not covered by the repository's MIT license — see [`fonts/NOTICE.md`](fonts/NOTICE.md).
 
 ## Tuning
 
@@ -80,4 +101,6 @@ rm -rf ~/.local/share/fcitx5/themes/calico-rounded
 
 ## License
 
-MIT © 2026 lovesion
+Theme, scripts and docs: MIT © 2026 lovesion.
+
+`fonts/fcitx5-wetypex-wechat.ttf` is **not** MIT-licensed: its `name` table states “Original artwork remains the property of its owner.” It is bundled unmodified only so wetypex WeChat emoticon candidates work; no rights are claimed. Check with the rights holder before redistributing or using commercially; delete `fonts/` if you do not need it. See [`fonts/NOTICE.md`](fonts/NOTICE.md).
